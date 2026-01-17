@@ -1,35 +1,98 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import WordCloud from './WordCloud';
+import { analyzeArticle } from './api';
+import type { WordWeight } from './api';
+import './App.css';
+
+const SAMPLE_URLS = [
+  'https://en.wikipedia.org/wiki/Artificial_intelligence',
+  'https://en.wikipedia.org/wiki/Machine_learning',
+  'https://en.wikipedia.org/wiki/Climate_change',
+];
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [url, setUrl] = useState(SAMPLE_URLS[0]);
+  const [words, setWords] = useState<WordWeight[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [preview, setPreview] = useState('');
+
+  const handleAnalyze = async () => {
+    if (!url.trim()) {
+      setError('Please enter a URL');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    setWords([]);
+    setPreview('');
+
+    try {
+      const result = await analyzeArticle(url);
+      setWords(result.words);
+      setPreview(result.article_preview);
+    } catch (err) {
+      setError('Failed to analyze article. Please check the URL and try again.');
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className="app">
+      <header className="header">
+        <h1>3D Word Cloud</h1>
+        <p>Visualize article topics in 3D space</p>
+      </header>
+
+      <div className="controls">
+        <div className="url-input-group">
+          <input
+            type="text"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="Enter article URL"
+            className="url-input"
+            disabled={loading}
+          />
+          <button onClick={handleAnalyze} disabled={loading} className="analyze-btn">
+            {loading ? 'Analyzing...' : 'Analyze'}
+          </button>
+        </div>
+
+        <div className="sample-urls">
+          <span>Try these:</span>
+          {SAMPLE_URLS.map((sampleUrl, i) => (
+            <button
+              key={i}
+              onClick={() => setUrl(sampleUrl)}
+              className="sample-btn"
+              disabled={loading}
+            >
+              Sample {i + 1}
+            </button>
+          ))}
+        </div>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+
+      {error && <div className="error">{error}</div>}
+
+      {preview && (
+        <div className="preview">
+          <strong>Article preview:</strong> {preview}
+        </div>
+      )}
+
+      {words.length > 0 && (
+        <div className="visualization">
+          <WordCloud words={words} />
+          <p className="hint">Drag to rotate • Scroll to zoom • {words.length} topics found</p>
+        </div>
+      )}
+    </div>
+  );
 }
 
-export default App
+export default App;
