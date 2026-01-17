@@ -15,6 +15,7 @@ This project analyzes news articles and creates an engaging 3D visualization of 
 * Interactive 3D word cloud visualization of article topics
 * Drag to rotate, scroll to zoom, hover for word details
 * Supports any public news article URL
+* Each word links to the source article
 * Playable audio summary of the article
 * Background music with automatic pause/resume during summary reading
 * Sample URLs for quick testing
