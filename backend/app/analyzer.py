@@ -1,7 +1,16 @@
 import nltk
+import ssl
 from sklearn.feature_extraction.text import TfidfVectorizer
 from typing import List, Dict
 import re
+
+# Fix SSL certificate issue for NLTK downloads
+try:
+    _create_unverified_https_context = ssl._create_unverified_context
+except AttributeError:
+    pass
+else:
+    ssl._create_default_https_context = _create_unverified_https_context
 
 # Download required NLTK data
 try:
@@ -33,9 +42,7 @@ def analyze_text(text: str, max_words: int = 50) -> List[Dict[str, float]]:
     vectorizer = TfidfVectorizer(
         max_features=max_words,
         stop_words=list(stop_words),
-        ngram_range=(1, 2),  # Include single words and two-word phrases
-        min_df=1,
-        max_df=0.8
+        ngram_range=(1, 2)
     )
     
     try:
