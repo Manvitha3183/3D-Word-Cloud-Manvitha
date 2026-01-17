@@ -5,13 +5,15 @@ import type { WordWeight } from './api';
 import './App.css';
 
 const SAMPLE_URLS = [
-  'https://en.wikipedia.org/wiki/Artificial_intelligence',
-  'https://en.wikipedia.org/wiki/Machine_learning',
-  'https://en.wikipedia.org/wiki/Climate_change',
+  { name: 'BBC', url: 'https://www.bbc.com/news' },
+  { name: 'Guardian', url: 'https://www.theguardian.com/technology' },
+  { name: 'CNN', url: 'https://www.cnn.com/business/tech' },
+  { name: 'TechCrunch', url: 'https://techcrunch.com' },
+  { name: 'The Verge', url: 'https://www.theverge.com' },
 ];
 
 function App() {
-  const [url, setUrl] = useState(SAMPLE_URLS[0]);
+  const [url, setUrl] = useState(SAMPLE_URLS[0].url);
   const [words, setWords] = useState<WordWeight[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -64,16 +66,18 @@ function App() {
 
         <div className="sample-urls">
           <span>Try these:</span>
-          {SAMPLE_URLS.map((sampleUrl, i) => (
-            <button
-              key={i}
-              onClick={() => setUrl(sampleUrl)}
-              className="sample-btn"
-              disabled={loading}
-            >
-              Sample {i + 1}
-            </button>
-          ))}
+          <div className="sample-buttons">
+            {SAMPLE_URLS.map((sample, i) => (
+              <button
+                key={i}
+                onClick={() => setUrl(sample.url)}
+                className="sample-btn"
+                disabled={loading}
+              >
+                {sample.name}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

@@ -18,7 +18,8 @@ function Word({ word, weight, position }: { word: string; weight: number; positi
   });
 
   const fontSize = 0.3 + weight * 1.5;
-  const color = new THREE.Color().setHSL(weight * 0.7, 0.8, 0.6);
+  const hue = (Math.random() * 0.8) + (weight * 0.2);
+  const color = new THREE.Color().setHSL(hue, 0.85, 0.65);
 
   return (
     <Text
