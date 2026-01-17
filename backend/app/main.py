@@ -1,3 +1,4 @@
+import re
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -6,7 +7,7 @@ from app.analyzer import analyze_text
 
 app = FastAPI(title="3D Word Cloud API")
 
-# Allow frontend to connect to backend
+# Allow frontend to connect
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -24,7 +25,7 @@ class WordWeight(BaseModel):
 
 class AnalyzeResponse(BaseModel):
     words: list[WordWeight]
-    article_preview: str
+    article_summary: str
 
 @app.get("/")
 def read_root():
@@ -32,9 +33,6 @@ def read_root():
 
 @app.post("/analyze", response_model=AnalyzeResponse)
 def analyze_article(request: AnalyzeRequest):
-    """
-    Analyze a news article and return word cloud data.
-    """
     # Fetch article text
     text = fetch_article_text(request.url)
     
@@ -47,10 +45,17 @@ def analyze_article(request: AnalyzeRequest):
     if not word_weights:
         raise HTTPException(status_code=400, detail="Could not analyze article text")
     
-    # Get article preview (first 200 characters)
-    preview = text[:200] + "..." if len(text) > 200 else text
+    # Get article summary (first 3 meaningful sentences)
+    sentences = re.split(r'(?<=[.!?])\s+', text)
+    meaningful = [s for s in sentences if len(s.split()) > 5]
+    summary_sentences = meaningful[:3]
+    summary = " ".join(summary_sentences)
+    
+    # Truncate if too long
+    if len(summary) > 500:
+        summary = summary[:500] + "..."
     
     return {
         "words": word_weights,
-        "article_preview": preview
+        "article_summary": summary
     }

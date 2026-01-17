@@ -7,7 +7,7 @@ export interface WordWeight {
 
 export interface AnalyzeResponse {
   words: WordWeight[];
-  article_preview: string;
+  article_summary: string; // must match backend
 }
 
 export async function analyzeArticle(url: string): Promise<AnalyzeResponse> {

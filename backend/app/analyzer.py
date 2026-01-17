@@ -1,67 +1,43 @@
-import nltk
-import ssl
-from sklearn.feature_extraction.text import TfidfVectorizer
-from typing import List, Dict
+from typing import List, Dict, Tuple
+from nltk.corpus import stopwords, wordnet
+from nltk.stem import WordNetLemmatizer
+from collections import Counter
 import re
 
-# Fix SSL certificate issue for NLTK downloads
-try:
-    _create_unverified_https_context = ssl._create_unverified_context
-except AttributeError:
-    pass
-else:
-    ssl._create_default_https_context = _create_unverified_https_context
+# Initialize lemmatizer and stopwords
+lemmatizer = WordNetLemmatizer()
+stop_words = set(stopwords.words('english'))
 
-# Download required NLTK data
-try:
-    nltk.data.find('corpora/stopwords')
-except LookupError:
-    nltk.download('stopwords', quiet=True)
-
-from nltk.corpus import stopwords
+def clean_text(text: str) -> List[str]:
+    # Lowercase and remove non-alphabetic characters
+    text = text.lower()
+    text = re.sub(r'[^a-z\s]', ' ', text)
+    words = text.split()
+    
+    # Remove stopwords and lemmatize
+    cleaned = [lemmatizer.lemmatize(w) for w in words if w not in stop_words and len(w) > 2]
+    return cleaned
 
 def analyze_text(text: str, max_words: int = 50) -> List[Dict[str, float]]:
     """
-    Analyze text and extract important keywords using TF-IDF.
-    Returns a list of words with their weights.
+    Returns a list of dictionaries: {word: str, weight: float}
     """
-    if not text:
+    words = clean_text(text)
+    
+    if not words:
         return []
-    
-    # Clean text
-    text = text.lower()
-    text = re.sub(r'[^a-z\s]', ' ', text)
-    
-    # Get English stopwords
-    stop_words = set(stopwords.words('english'))
-    
-    # Add common words that aren't meaningful
-    stop_words.update(['said', 'says', 'would', 'could', 'also', 'may', 'might'])
-    
-    # TF-IDF vectorization
-    vectorizer = TfidfVectorizer(
-        max_features=max_words,
-        stop_words=list(stop_words),
-        ngram_range=(1, 2)
-    )
-    
-    try:
-        tfidf_matrix = vectorizer.fit_transform([text])
-        feature_names = vectorizer.get_feature_names_out()
-        scores = tfidf_matrix.toarray()[0]
-        
-        # Create word-weight pairs
-        word_weights = [
-            {"word": word, "weight": float(score)}
-            for word, score in zip(feature_names, scores)
-            if score > 0
-        ]
-        
-        # Sort by weight descending
-        word_weights.sort(key=lambda x: x['weight'], reverse=True)
-        
-        return word_weights[:max_words]
-        
-    except Exception as e:
-        print(f"Error analyzing text: {e}")
-        return []
+
+    # Count frequencies
+    freq = Counter(words)
+    most_common = freq.most_common(max_words)
+
+    # Normalize weights to 0.5–1.5 for display
+    max_count = most_common[0][1]
+    min_count = most_common[-1][1]
+
+    results = []
+    for word, count in most_common:
+        weight = 0.5 + (count - min_count) / (max_count - min_count + 1e-6)  # avoid div by zero
+        results.append({"word": word, "weight": weight})
+
+    return results
