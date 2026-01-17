@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import WordCloud from './WordCloud';
 import { analyzeArticle } from './api';
 import type { WordWeight } from './api';
@@ -18,6 +18,18 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState('');
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    if (audioRef.current) {
+      if (musicPlaying) {
+        audioRef.current.play();
+      } else {
+        audioRef.current.pause();
+      }
+    }
+  }, [musicPlaying]);
 
   const handleAnalyze = async () => {
     if (!url.trim()) {
@@ -95,6 +107,19 @@ function App() {
           <p className="hint">Drag to rotate • Scroll to zoom • {words.length} topics found</p>
         </div>
       )}
+
+      <audio
+        ref={audioRef}
+        loop
+        src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3"
+      />
+
+      <button
+        className="music-toggle"
+        onClick={() => setMusicPlaying(!musicPlaying)}
+      >
+        {musicPlaying ? '🔊 Music On' : '🔇 Music Off'}
+      </button>
     </div>
   );
 }
