@@ -196,7 +196,7 @@ function App() {
 
       {words.length > 0 && (
         <div className="visualization">
-          <WordCloud words={words} />
+          <WordCloud words={words} articleUrl={url} />
           <p className="hint">
             Drag to rotate • Scroll to zoom • {words.length} topics found
           </p>
